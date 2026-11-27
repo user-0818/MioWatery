@@ -5416,6 +5416,50 @@ function go(v,push=true){if(v==='chat'&&!P(cur))return;if(v==='chat')S.cfg.lastC
   $$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));if(push)stack.push(v);R[v]()}
 function back(){if(stack[stack.length-1]==='cset'&&csetPage==='memory'){csetPage='main';rCset();return}if(stack[stack.length-1]==='settings'&&settingsPage!=='main'){settingsPage='main';rSettings();return}stack.pop();go(stack[stack.length-1]||'home',false)}
 
+/* ===== 系统返回手势 / 安卓返回键：逐层回退，到桌面也不退出小手机 =====
+   原理：把每次进 App 记进浏览历史，系统手势 popstate 时只退一层；
+   桌面（栈只剩 home）时立刻补一条历史，把这次返回吃掉，所以永远不会 finish 掉 app。 */
+(function(){
+  if(window.__mioSysBack)return;window.__mioSysBack=1;
+  var _go=go,_back=back,quiet=0;
+  function depth(){return stack.length}
+  function mk(d){return {mio:'v'+d}}
+  function pushD(d){try{history.pushState(mk(d),'')}catch(_){}}
+  function repD(d){try{history.replaceState(mk(d),'')}catch(_){}}
+  /* 初始化：历史里至少垫一层，桌面上再按返回也只是"吃掉"不退出 */
+  if(!history.state||!history.state.mio){repD(depth());pushD(depth())}
+  go=function(v,push){
+    var n=depth();_go(v,push);
+    if(depth()>n){if(!history.state||!history.state.mio)repD(n);pushD(depth())}
+  };
+  back=function(){
+    var n=depth();_back();
+    if(depth()<n){quiet++;try{history.back()}catch(_){quiet--}}
+  };
+  window.addEventListener('popstate',function(e){
+    if(quiet>0){quiet--;return}
+    var m=document.getElementById('modal');
+    if(m&&m.classList.contains('on')){          /* 弹窗优先：返回先关弹窗 */
+      var no=m.querySelector('.no');if(no){try{no.click()}catch(_){}}
+      m.classList.remove('on');
+      pushD(depth());return;
+    }
+    var n=depth();
+    if(n>1){_back()}
+    /* 没有真的退层（在桌面 / 只是同一屏的上一页）：把消耗掉的历史补回来 */
+    if(depth()===n){pushD(depth())}
+  });
+  /* 打包壳（Capacitor / Cordova / ToApp 一类）的硬件返回键 */
+  function silent(){ if(depth()>1){_back()} return false }
+  document.addEventListener('backbutton',function(e){try{e.preventDefault()}catch(_){}silent()},false);
+  try{
+    var Cap=window.Capacitor;
+    if(Cap&&Cap.Plugins&&Cap.Plugins.App&&Cap.Plugins.App.addListener){
+      Cap.Plugins.App.addListener('backButton',function(){silent()});
+    }
+  }catch(_){}
+})();
+
 /* ===== 侧滑返回：屏幕左右两条边缘都可用，退一层（行为跟系统返回键一致） ===== */
 (function(){
   if(window.__mioSwipeBack)return;window.__mioSwipeBack=1;
