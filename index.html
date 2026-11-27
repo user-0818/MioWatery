@@ -5433,7 +5433,8 @@ function back(){if(stack[stack.length-1]==='cset'&&csetPage==='memory'){csetPage
   }
   function blocked(t){
     if(!t||t.nodeType!==1)return true;
-    if(t.closest&&t.closest('input,textarea,select,[contenteditable="true"],[contenteditable=""],#modal.on'))return true;
+    /* 只挡住弹窗：输入框上也要能划（安卓的返回手势在输入框上照样生效） */
+    if(t.closest&&t.closest('#modal.on'))return true;
     return false;
   }
   function cleanup(){
@@ -5529,10 +5530,12 @@ function back(){if(stack[stack.length-1]==='cset'&&csetPage==='memory'){csetPage
     if(t){var d=side===1?(t.clientX-sx):(sx-t.clientX);if(d>dx)dx=d}
     finish();
   }
-  document.addEventListener('touchstart',start,{passive:true});
-  document.addEventListener('touchmove',move,{passive:false});
-  document.addEventListener('touchend',end,{passive:true});
-  document.addEventListener('touchcancel',function(){if(on){on=false;revert()}},{passive:true});
+  /* 用 window 的捕获阶段：任何 App 内部自己的 stopPropagation 都拦不住它 */
+  var W3={capture:true};
+  window.addEventListener('touchstart',start,{capture:true,passive:true});
+  window.addEventListener('touchmove',move,{capture:true,passive:false});
+  window.addEventListener('touchend',end,{capture:true,passive:true});
+  window.addEventListener('touchcancel',function(){if(on){on=false;revert()}},{capture:true,passive:true});
 })();
 document.addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let x;
