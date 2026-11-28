@@ -13783,5 +13783,42 @@ html body #v-home .wrap > #tw{
 html body #v-home .wrap > #memo-image-card{margin-right:9px!important}
 html body #v-home .wrap > .rc2{margin-left:9px!important}
 </style>
+<script id="tw-gap-fix">
+/* 兜底：万一自定义样式把两张卡的宽度写死了，margin 撑不出缝，就用实测值直接把宽度改小 9px，缝一定是 18px；
+   同时把实测数字写进设置页底部的 build 行，方便定位问题 */
+(function(){
+  function q(a,b){return document.querySelector(a)||document.querySelector(b)}
+  function box(el){var r=el.getBoundingClientRect();return r}
+  function measure(){
+    var wrap=q('#v-home .wrap','.wrap'); var L=document.getElementById('memo-image-card');
+    var R=q('#v-home .wrap .rc2','.rc2');
+    if(!wrap||!L||!R) return null;
+    var a=box(L), b=box(R);
+    return {gap:b.left-a.right, L:a.left, Rright:b.right, ww:box(wrap).right, lw:a.width, rw:b.width, sw:document.documentElement.clientWidth};
+  }
+  function stamp(){
+    var el=document.getElementById('mio-build-line'); if(!el) return;
+    var m=measure(); if(!m) return;
+    el.textContent='build 2026-11-28 14:10 · 实测: 缝'+Math.round(m.gap)+'px 左边'+Math.round(m.L)+'px 右边'+Math.round(m.sw-m.Rright)+'px 宽'+Math.round(m.lw)+'/'+Math.round(m.rw);
+  }
+  function fix(){
+    var m=measure(); if(!m) return;
+    if(m.gap<16){
+      var L=document.getElementById('memo-image-card'), R=q('#v-home .wrap .rc2','.rc2');
+      var lw=L.getBoundingClientRect().width, rw=R.getBoundingClientRect().width;
+      L.style.setProperty('margin-right','9px','important');
+      R.style.setProperty('margin-left','9px','important');
+      L.style.setProperty('width',(lw-9)+'px','important');
+      R.style.setProperty('width',(rw-9)+'px','important');
+    }
+    stamp();
+  }
+  function run(){ try{fix()}catch(e){} }
+  if(document.readyState!=='loading') run();
+  document.addEventListener('DOMContentLoaded',run);
+  window.addEventListener('load',run);
+  setTimeout(run,600); setTimeout(run,1500); setTimeout(run,3000);
+})();
+</script>
 </body>
 </html>
