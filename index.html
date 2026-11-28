@@ -2430,6 +2430,18 @@ button.feed-follow-plus{padding:0;cursor:pointer}
 #vcus{position:fixed;inset:0;z-index:10200;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;animation:iosf .2s ease}
 #vcus .vc-host{display:block;width:min(100%,420px);max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}
 </style>
+<style id="tw-narrow-card">
+/* 推文卡：宽度按内容收窄（右边缘贴着最后一排灰色图标/数字），不再撑满整行 */
+#v-home .wrap > #tw{
+  width:fit-content!important;
+  min-width:0!important;
+  max-width:100%!important;
+  padding-right:16px!important;
+}
+#v-home #tw .po.big{width:100%!important}
+#v-home #tw .po.big p{max-width:100%!important}
+#v-home #tw .pa{justify-content:flex-start!important;gap:18px!important;max-width:none!important}
+</style>
 </head>
 <body>
 <!-- XSJ-SPLASH:BEGIN -->
