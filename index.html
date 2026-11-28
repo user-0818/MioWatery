@@ -3118,7 +3118,7 @@ setTimeout(function(){finish(false)},7600);
       <button class="ios-row" data-setting-section="data"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v5c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 10v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5M4 15v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4"/></svg></span><span>Data & Backup</span><span class="chev">›</span></button>
     </div>
     <p class="note" style="padding:0 5px">Choose a category to configure its settings.</p>
-    <p class="note" id="mio-build-line" style="padding:6px 5px 0;text-align:center;opacity:.55;font-size:12px">build 2026-11-28 13:45</p>
+    <p class="note" id="mio-build-line" style="padding:6px 5px 0;text-align:center;opacity:.55;font-size:12px">build 2026-11-28 14:05</p>
   </div>
   <div class="body settings-sub" id="settings-fball" style="display:none">
     <div class="cap">Floating Ball</div><div class="card"><label class="chk" style="margin-top:0"><input type="checkbox" id="c-fball">Show Floating Ball</label><p class="note" style="margin-top:8px">开启后屏幕上会出现可拖动的小圆球，轻点可快速切换 API 预设，或一键回到主画面。</p><div class="fb-img"><span id="c-fball-prev" class="fb-prev"></span><div class="fb-act"><button class="btn fill" id="c-fball-img" type="button">更换图片</button><button class="btn" id="c-fball-img-clear" type="button">恢复默认</button></div></div><p class="note" style="margin-top:8px">支持相册图片、图片链接和 GIF 动图（GIF 不超过 3MB）。透明背景的 PNG 或 GIF 会按图片本身的形状显示，不带底圈。</p><label class="chk"><input type="checkbox" id="c-fball-round">Crop Image to Circle</label><div style="margin-top:14px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>Ball Size</span><span id="c-fball-size-v">46px</span></div><input type="range" id="c-fball-size" min="28" max="96" step="1" style="width:100%;margin-top:8px"></div><label class="chk" style="margin-top:14px"><input type="checkbox" id="c-lyrwin">Show Lyrics Window When Music Is Playing</label><p class="note" style="margin-top:8px">听歌时退出音乐 App，会出现一个可上下拖动的歌词悬浮窗；左滑或右滑可收起到屏幕边缘，点边缘小标签再展开。</p></div>
@@ -13700,9 +13700,9 @@ box-shadow:inset 0 0 0 1px rgba(255,255,255,.65),inset 0 1px 0 rgba(255,255,255,
 
 /* ---------- 第 1 页 ---------- */
 #v-home .wrap>.clock{grid-column:1/-1;grid-row:1;height:var(--hr);box-sizing:border-box;padding:0 4px 12px!important;align-items:flex-end}
-#v-home .wrap>#tw{grid-column:1/-1;grid-row:2/span 3;--rs:3;display:block}
-#v-home .wrap>#memo-image-card{grid-column:1/span 2;grid-row:5/span 2;--rs:2;margin-right:5px!important}
-#v-home .wrap>.rc2{grid-column:3/span 2;grid-row:5/span 2;--rs:2;margin-left:5px!important}
+#v-home .wrap>#tw{grid-column:1/-1;grid-row:2/span 3;--rs:3;display:block;height:auto!important;max-height:none!important}
+#v-home .wrap>#memo-image-card{grid-column:1/span 2;grid-row:5/span 2;--rs:2;margin-right:9px!important}
+#v-home .wrap>.rc2{grid-column:3/span 2;grid-row:5/span 2;--rs:2;margin-left:9px!important}
 #v-home .wrap>.rc2 #rc{overflow:hidden}
 
 /* ---------- 第 2 页 ---------- */
@@ -13772,17 +13772,31 @@ box-shadow:inset 0 0 0 1px rgba(255,255,255,.65),inset 0 1px 0 rgba(255,255,255,
 .fv-ov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:grid;place-items:center}
 .fv-ov img{max-width:94vw;max-height:90vh;object-fit:contain}
 </style>
-<style id="tw-hug-height">
-/* 放在文档最末尾 + 加 body 前缀提升优先级：避免被桌面美化里注入的自定义 CSS 压掉 */
-/* 推文卡只改高度：贴合内容，去掉底部空白；左右宽度、左右留白、图标行分布都和原来一致 */
-html body #v-home .wrap > #tw{
-  height:auto!important;
-  max-height:none!important;
-}
-/* 天气卡 / Messages 卡中间那条缝，加宽到和左右两边到屏幕的留白一致（各 18px → 中间 18px） */
-html body #v-home .wrap > #memo-image-card{margin-right:9px!important}
-html body #v-home .wrap > .rc2{margin-left:9px!important}
-</style>
+<script id="mio-gap-enforce">
+/* 用行内样式强制兜底：行内 important 的优先级高于任何样式表（包括桌面美化里存的自定义 CSS），
+   所以不管用户那边有多少条 !important，这里都能盖住。 */
+(function(){
+  function f(){
+    var ho=document.getElementById('v-home'); if(!ho) return;
+    var w=ho.querySelector('#memo-image-card');
+    if(w){ w.style.setProperty('margin-right','9px','important'); }
+    var m=ho.querySelector('.rc2');
+    if(m){ m.style.setProperty('margin-left','9px','important'); }
+    var t=ho.querySelector('#tw');
+    if(t){ t.style.setProperty('height','auto','important'); t.style.setProperty('max-height','none','important'); }
+  }
+  f();
+  document.addEventListener('DOMContentLoaded',f);
+  window.addEventListener('load',f);
+  var t0=Date.now();
+  (function loop(){ f(); if(Date.now()-t0<8000) setTimeout(loop,120); })();
+  [300,900,2000,4000].forEach(function(d){ setTimeout(f,d); });
+  try{ new MutationObserver(f).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+  document.addEventListener('click',f,true);
+  document.addEventListener('visibilitychange',f);
+})();
+</script>
+
 <script id="tw-gap-fix">
 /* 兜底：万一自定义样式把两张卡的宽度写死了，margin 撑不出缝，就用实测值直接把宽度改小 9px，缝一定是 18px；
    同时把实测数字写进设置页底部的 build 行，方便定位问题 */
