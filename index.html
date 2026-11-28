@@ -2430,16 +2430,7 @@ button.feed-follow-plus{padding:0;cursor:pointer}
 #vcus{position:fixed;inset:0;z-index:10200;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;animation:iosf .2s ease}
 #vcus .vc-host{display:block;width:min(100%,420px);max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}
 </style>
-<style id="tw-hug-height">
-/* 推文卡只改高度：贴合内容，去掉底部空白；左右宽度、左右留白、图标行分布都和原来一致 */
-#v-home .wrap > #tw{
-  height:auto!important;
-  max-height:none!important;
-}
-/* 天气卡 / Messages 卡中间那条缝，加宽到和左右两边到屏幕的留白一致（各 18px → 中间 18px） */
-body #v-home .wrap > #memo-image-card{margin-right:9px!important}
-body #v-home .wrap > .rc2{margin-left:9px!important}
-</style>
+
 </head>
 <body>
 <!-- XSJ-SPLASH:BEGIN -->
@@ -13780,6 +13771,17 @@ box-shadow:inset 0 0 0 1px rgba(255,255,255,.65),inset 0 1px 0 rgba(255,255,255,
 .fv-blk span{display:block;font-size:13px;color:#8e8e93;margin-top:2px;overflow-wrap:anywhere}
 .fv-ov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:grid;place-items:center}
 .fv-ov img{max-width:94vw;max-height:90vh;object-fit:contain}
+</style>
+<style id="tw-hug-height">
+/* 放在文档最末尾 + 加 body 前缀提升优先级：避免被桌面美化里注入的自定义 CSS 压掉 */
+/* 推文卡只改高度：贴合内容，去掉底部空白；左右宽度、左右留白、图标行分布都和原来一致 */
+html body #v-home .wrap > #tw{
+  height:auto!important;
+  max-height:none!important;
+}
+/* 天气卡 / Messages 卡中间那条缝，加宽到和左右两边到屏幕的留白一致（各 18px → 中间 18px） */
+html body #v-home .wrap > #memo-image-card{margin-right:9px!important}
+html body #v-home .wrap > .rc2{margin-left:9px!important}
 </style>
 </body>
 </html>
